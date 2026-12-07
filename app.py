@@ -1,9 +1,9 @@
+import random
 import matplotlib.pyplot as plt
 import numpy as np
-import random
 import streamlit as st
 
-# Ustawienia strony
+# Ustawienia strony (musi być jako pierwsza komenda Streamlit)
 st.set_page_config(
     page_title="Święty Mikołaj",
     page_icon="🎅",
@@ -25,15 +25,15 @@ liczba_sniezynek = st.slider(
     value=80
 )
 
-# Przycisk do losowania nowego układu śniegu
-if st.button("❄️ Zmień układ śniegu"):
-    st.session_state["ziarno"] = random.randint(1, 10000)
-
+# Najpierw inicjalizujemy ziarno w pamięci sesji, potem obsługujemy przycisk
 if "ziarno" not in st.session_state:
     st.session_state["ziarno"] = 42
 
+if st.button("❄️ Zmień układ śniegu"):
+    st.session_state["ziarno"] = random.randint(1, 10000)
 
-def narysuj_kolo(ax, x, y, promien, kolor):
+
+def narysuj_kolo(ax, x, y, promien, kolor, zorder=4):
     """
     Funkcja pomocnicza do rysowania kół.
     Wykorzystuje bibliotekę matplotlib.
@@ -42,7 +42,7 @@ def narysuj_kolo(ax, x, y, promien, kolor):
         (x, y),
         promien,
         color=kolor,
-        zorder=4
+        zorder=zorder
     )
     ax.add_patch(kolo)
 
@@ -57,11 +57,12 @@ ax.set_xlim(0, 100)
 ax.set_ylim(0, 120)
 ax.set_aspect('equal')
 
-plt.title(
+ax.set_title(
     "Wesołych Świąt! - Święty Mikołaj",
     fontsize=16,
     color='white',
-    weight='bold'
+    weight='bold',
+    pad=15
 )
 
 # 2. Generowanie płatków śniegu
@@ -86,20 +87,16 @@ for _ in range(liczba_sniezynek):
         zorder=1
     )
 
-# Zmienne określające współrzędne Mikołaja
-srodek_x = 50
-tutaj_y = 60
+# 3. Czerwony płaszcz (bez polskich znaków w nazwach zmiennych)
+x_plaszcz = [20, 80, 70, 30]
+y_plaszcz = [10, 10, 50, 50]
 
-# 3. Czerwony płaszcz
-x_płaszcz = [20, 80, 70, 30]
-y_płaszcz = [10, 10, 50, 50]
-
-płaszcz = plt.Polygon(
-    np.column_stack((x_płaszcz, y_płaszcz)),
+plaszcz = plt.Polygon(
+    np.column_stack((x_plaszcz, y_plaszcz)),
     color='#c1121f',
     zorder=2
 )
-ax.add_patch(płaszcz)
+ax.add_patch(plaszcz)
 
 # Białe futerko na dole płaszcza
 futerko_dol = plt.Rectangle(
@@ -197,14 +194,8 @@ dla_brody_y = [
     35, 33, 35, 30
 ]
 
-for i in range(len(dla_brody_x)):
-    narysuj_kolo(
-        ax,
-        dla_brody_x[i],
-        dla_brody_y[i],
-        4,
-        '#fdf0d5'
-    )
+for bx, by in zip(dla_brody_x, dla_brody_y):
+    narysuj_kolo(ax, bx, by, 4, '#fdf0d5')
 
 # 7. Czapka świąteczna
 x_czapka = [36, 64, 50]
@@ -218,7 +209,7 @@ czapka = plt.Polygon(
 ax.add_patch(czapka)
 
 # Biały pompon
-narysuj_kolo(ax, 50, 100, 3.5, '#fdf0d5')
+narysuj_kolo(ax, 50, 100, 3.5, '#fdf0d5', zorder=5)
 
 # Białe futerko czapki
 futerko_czapki = plt.Rectangle(
@@ -229,14 +220,13 @@ futerko_czapki = plt.Rectangle(
 ax.add_patch(futerko_czapki)
 
 # Ukrycie osi współrzędnych
-plt.axis('off')
+ax.axis('off')
 
 # Wyświetlenie rysunku w Streamlit
-st.pyplot(fig)
+st.pyplot(fig, use_container_width=True)
 
 plt.close(fig)
 
 # Informacja na dole aplikacji
 st.success("🎄 Mikołaj jest gotowy! Wesołych Świąt!")
-
 st.caption("Projekt wykonany w Pythonie z wykorzystaniem Matplotlib i Streamlit.")
